@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="|写真とメモの登録：${spot.name}｜浮世絵さんぽ|">写真とメモの登録｜浮世絵さんぽ</title>
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main class="detail-main">
+    <a class="back-link" th:href="@{/ukiyoe/{id}(id=${spot.id})}">← 詳しいページに戻る</a>
+
+    <div class="detail-head">
+        <p class="detail-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</p>
+        <h1 th:text="${spot.name}">名所の名前</h1>
+        <p class="detail-sub">写真とメモの登録</p>
+    </div>
+
+    <!--/*
+        th:object で VisitForm を指定し、*{memo} のように中の項目を書く。
+        th:field を使うと、name・id・入力済みの値が自動で入る。
+    */-->
+    <form class="form-card" method="post"
+          th:action="@{/ukiyoe/{id}/edit(id=${spot.id})}" th:object="${visitForm}">
+
+        <!--/* 入力にまちがいがあるときだけ、上にお知らせを出す */-->
+        <p class="form-alert" th:if="${#fields.hasAnyErrors()}">
+            入力内容を確認してください。ほかの入力内容は保持されています。
+        </p>
+
+        <div class="form-field">
+            <label for="visitedOn">訪問日</label>
+            <input type="date" th:field="*{visitedOn}" th:max="${today}"
+                   th:classappend="${#fields.hasErrors('visitedOn')} ? 'is-error'">
+            <p class="hint">実際に行った日を選択してください。空のままでも保存できます。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('visitedOn')}" th:errors="*{visitedOn}">エラー</p>
+        </div>
+
+        <div class="form-field">
+            <label for="memo">わたしのメモ</label>
+            <textarea th:field="*{memo}" rows="8" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('memo')} ? 'is-error'"></textarea>
+            <p class="hint">浮世絵と比べて気づいたことや、今の様子などを自由にお書きください（1000文字まで）。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('memo')}" th:errors="*{memo}">エラー</p>
+        </div>
+
+        <p class="hint">写真の登録は、このあと追加する予定です。</p>
+
+        <div class="form-actions">
+            <button type="submit" class="button">保存する</button>
+            <a class="button button-secondary" th:href="@{/ukiyoe/{id}(id=${spot.id})}">キャンセル</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

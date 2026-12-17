@@ -13,6 +13,9 @@
 <main class="detail-main">
     <a class="back-link" th:href="@{/}">← 地図に戻る</a>
 
+    <!--/* 保存したあとのお知らせ（保存した直後に1回だけ出る） */-->
+    <p class="flash" th:if="${message != null}" th:text="${message}">保存しました。</p>
+
     <!--/* ===== 名前と題名 ===== */-->
     <div class="detail-head">
         <div class="detail-badges">
@@ -74,7 +77,19 @@
 
         <div class="info-card">
             <h2>わたしのメモ</h2>
-            <p class="info-text info-muted">メモはまだ登録されていません。</p>
+            <!--/* 登録してあるとき：訪問日とメモを出す */-->
+            <th:block th:if="${visit != null and visit.hasMemoOrDate()}">
+                <p class="visit-date" th:if="${visit.visitedOn != null}"
+                   th:text="|訪問日：${#temporals.format(visit.visitedOn, 'yyyy年M月d日')}|">訪問日：2026年12月17日</p>
+                <!--/* 改行もそのまま見えるように、CSS の white-space: pre-wrap を使う */-->
+                <p class="info-text memo-text" th:if="${visit.memo != null}" th:text="${visit.memo}">メモ</p>
+            </th:block>
+            <!--/* まだ登録していないとき */-->
+            <p class="info-text info-muted" th:unless="${visit != null and visit.hasMemoOrDate()}">
+                メモはまだ登録されていません。
+            </p>
+            <a class="button button-small" th:href="@{/ukiyoe/{id}/edit(id=${spot.id})}"
+               th:text="${visit != null and visit.hasMemoOrDate()} ? 'メモを編集する' : 'メモを登録する'">メモを登録する</a>
         </div>
     </section>
 </main>

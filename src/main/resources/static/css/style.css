@@ -567,3 +567,148 @@ a.spot-card:focus-visible {
 .detail-description .info-text {
     line-height: 1.9;
 }
+
+/* =========================================================
+   ここから：メモの登録画面とボタン（手順15で追加）
+   ========================================================= */
+/* 「絵の見どころ」の枠が縦に伸びすぎる問題を直す。
+   .info-card の flex: 1 1 380px が、縦に並ぶ場所では「高さ380px」の意味になっていた */
+.detail-description {
+    flex: none;
+}
+
+/* ----- ボタン ----- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 26px;
+    border: none;
+    border-radius: 999px;
+    background: var(--beni-fuji-dark);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--beni-fuji-text);
+}
+
+/* 白い地に枠線だけのボタン（キャンセルなど） */
+.button-secondary {
+    background: #FFFFFF;
+    color: var(--beni-fuji-text);
+    border: 1.5px solid var(--border);
+}
+
+.button-secondary:hover {
+    background: var(--beni-fuji-pale);
+}
+
+/* カードの中の小さめのボタン */
+.button-small {
+    align-self: flex-start;
+    padding: 7px 18px;
+    font-size: 14px;
+}
+
+/* ----- 保存したあとのお知らせ ----- */
+.flash {
+    margin: 0;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: var(--wakakusa-pale);
+    color: #3C6A28;
+    font-weight: 700;
+}
+
+/* ----- 詳しいページのメモ ----- */
+.visit-date {
+    margin: 0;
+    font-size: 14px;
+    color: var(--beni-fuji-text);
+    font-weight: 700;
+}
+
+.memo-text {
+    white-space: pre-wrap;   /* 入力した改行をそのまま見せる */
+    line-height: 1.8;
+}
+
+/* ----- 入力画面 ----- */
+.form-card {
+    padding: 24px 28px;
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field label {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.form-field input,
+.form-field textarea {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text);
+}
+
+.form-field input {
+    align-self: flex-start;
+}
+
+.form-field textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: 3px solid var(--beni-fuji-pale);
+    border-color: var(--beni-fuji);
+}
+
+/* 入力にまちがいがある欄 */
+.form-field .is-error {
+    border-color: #B3261E;
+}
+
+.field-error {
+    margin: 0;
+    font-size: 14px;
+    color: #B3261E;
+}
+
+.form-alert {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #FDECEA;
+    color: #8C1D18;
+    font-weight: 700;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
