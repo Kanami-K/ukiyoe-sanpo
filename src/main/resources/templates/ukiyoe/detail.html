@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!--/* タブに出る題名：「両国花火｜浮世絵さんぽ」のようになる */-->
+    <title th:text="|${spot.name}｜浮世絵さんぽ|">名所｜浮世絵さんぽ</title>
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
+</head>
+<body>
+
+<!--/* 画面の上の帯（どのメニューも光らせない） */-->
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main class="detail-main">
+    <a class="back-link" th:href="@{/}">← 地図に戻る</a>
+
+    <!--/* ===== 名前と題名 ===== */-->
+    <div class="detail-head">
+        <span class="badge badge-ukiyoe">浮世絵の名所</span>
+        <h1 th:text="${spot.name}">名所の名前</h1>
+        <p class="detail-sub" th:text="|${spot.artist}「${spot.seriesLabel}」より|">歌川広重「名所江戸百景」より</p>
+    </div>
+
+    <!--/* ===== 浮世絵と、わたしの写真を左右に並べる ===== */-->
+    <section class="compare" aria-label="浮世絵とわたしの写真をくらべる">
+        <figure class="compare-card compare-edo">
+            <figcaption>江戸時代（浮世絵）</figcaption>
+            <!--/* 画像の URL があるときは画像を、ないときは「準備中」を出す */-->
+            <img class="compare-image" th:if="${spot.imageUrl != null}"
+                 th:src="${spot.imageUrl}" th:alt="${spot.printTitle}">
+            <div class="compare-empty" th:unless="${spot.imageUrl != null}">浮世絵の画像は準備中です。</div>
+            <p class="credit" th:if="${spot.imageCredit != null}" th:text="|画像：${spot.imageCredit}|">画像：出典</p>
+        </figure>
+
+        <figure class="compare-card compare-now">
+            <figcaption>現在（わたしが撮った写真）</figcaption>
+            <div class="compare-empty compare-empty-now">写真はまだ登録されていません。</div>
+            <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
+        </figure>
+    </section>
+
+    <!--/* ===== 場所とメモ ===== */-->
+    <section class="detail-info">
+        <div class="info-card">
+            <h2>場所</h2>
+            <!--/*
+                緯度・経度と名前を data- の属性に入れておき、detail-map.js が読み取って地図にする。
+                JavaScript が動かないときは、中の文（場所の名前）がそのまま見える。
+            */-->
+            <div id="detail-map" class="detail-map"
+                 th:data-lat="${spot.latitude}"
+                 th:data-lng="${spot.longitude}"
+                 th:data-name="${spot.name}">
+                <p class="map-fallback" th:text="${spot.placeName}">今の場所</p>
+            </div>
+            <p class="info-text" th:text="|現在の場所：${spot.placeName}|">現在の場所</p>
+        </div>
+
+        <div class="info-card">
+            <h2>わたしのメモ</h2>
+            <p class="info-text info-muted">メモはまだ登録されていません。</p>
+        </div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/detail-map.js}"></script>
+</body>
+</html>

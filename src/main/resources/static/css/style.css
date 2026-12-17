@@ -310,3 +310,188 @@ a {
     text-decoration: none;
     font-weight: 700;
 }
+
+/* =========================================================
+   ここから：一覧のカードをリンクにする（手順11で追加）
+   ========================================================= */
+.spot-cards > li {
+    list-style: none;
+}
+
+/* カード全体を押せるようにする（下線を消して、文字の色をそのままに） */
+a.spot-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* マウスを乗せたら枠を濃くする */
+a.spot-card:hover,
+a.spot-card:focus-visible {
+    border-color: var(--beni-fuji-dark);
+}
+
+/* =========================================================
+   ここから：詳しいページ（手順11で追加）
+   ========================================================= */
+.detail-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 32px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.back-link {
+    align-self: flex-start;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.detail-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.detail-head h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: 0.04em;
+}
+
+.detail-sub {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-muted);
+}
+
+/* 「浮世絵の名所」などの小さな札 */
+.badge {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+
+.badge-ukiyoe {
+    background: var(--beni-fuji-pale);
+    color: var(--beni-fuji-text);
+}
+
+/* ----- 浮世絵と写真を左右に並べる（せまい画面では縦に並ぶ） ----- */
+.compare {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.compare-card {
+    flex: 1 1 380px;
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+    background: #FFFFFF;
+    border-radius: 28px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.compare-now {
+    border-color: #C6DFB0;
+}
+
+.compare-card figcaption {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--beni-fuji-text);
+}
+
+.compare-now figcaption {
+    color: #3B6B27;
+}
+
+/* 浮世絵の画像（縦長の絵がはみ出さないように） */
+.compare-image {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    border-radius: 18px;
+    background: var(--beni-fuji-pale);
+}
+
+/* 画像がまだ無いときの四角 */
+.compare-empty {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 18px;
+    background: #F6EAF5;
+    color: var(--beni-fuji-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    text-align: center;
+    padding: 16px;
+}
+
+.compare-empty-now {
+    background: #E9F2DF;
+    border: 2px dashed #A9CF8C;
+    color: #3B6B27;
+}
+
+.credit {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.compare-card .hint {
+    margin: 0;
+    text-align: center;
+}
+
+/* ----- 場所とメモ ----- */
+.detail-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.info-card {
+    flex: 1 1 380px;
+    min-width: 0;
+    padding: 18px 22px;
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.info-card h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+/* 詳しいページの小さな地図 */
+.detail-map {
+    height: 240px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #E6EFDC;
+}
+
+.info-text {
+    margin: 0;
+    font-size: 14px;
+}
+
+.info-muted {
+    color: var(--text-muted);
+}
