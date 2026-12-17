@@ -22,7 +22,7 @@
         </div>
     </section>
 
-    <!--/* ===== 一覧（地図が出ないときも、ここから選べる） ===== */-->
+    <!--/* ===== 地図の横の一覧（地図が出ないときも、ここから選べる） ===== */-->
     <section id="list" class="spot-list" aria-labelledby="list-title">
         <div class="spot-list-head">
             <h1 id="list-title">一覧</h1>
@@ -32,26 +32,8 @@
 
         <ul class="spot-cards">
             <li th:each="spot : ${spots}">
-                <!--/* @{/ukiyoe/{id}(id=${spot.id})} で、/ukiyoe/1 のような URL を作る */-->
-                <a class="spot-card" th:href="@{/ukiyoe/{id}(id=${spot.id})}">
-                    <!--/* 画像があるときは小さい画像、無いときは色の付いた四角 */-->
-                    <img class="spot-thumb spot-thumb-image" th:if="${spot.imageUrl != null}"
-                         th:src="${spot.imageUrl}" alt="" loading="lazy">
-                    <span class="spot-thumb" th:unless="${spot.imageUrl != null}" aria-hidden="true"></span>
-                    <span class="spot-body">
-                        <span class="spot-name" th:text="${spot.name}">名所の名前</span>
-                        <!--/* 読み仮名（あるときだけ） */-->
-                        <span class="spot-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</span>
-                        <span class="spot-place" th:text="${spot.placeName}">今の場所</span>
-                        <span class="spot-tags">
-                            <span class="spot-series" th:text="${spot.seriesLabel}">シリーズ</span>
-                            <!--/* 季節の札。class が season-tag season-SPRING のようになり、季節ごとに色が変わる */-->
-                            <span th:if="${spot.season != null}"
-                                  th:class="|season-tag season-${spot.season}|"
-                                  th:text="${spot.seasonLabel}">春</span>
-                        </span>
-                    </span>
-                </a>
+                <!--/* カードの部品（fragments/spot-card.html）を使う */-->
+                <a th:replace="~{fragments/spot-card :: card(${spot})}"></a>
             </li>
         </ul>
     </section>

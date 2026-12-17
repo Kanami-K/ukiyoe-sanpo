@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>浮世絵の名所の一覧｜浮世絵さんぽ</title>
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
+</head>
+<body>
+
+<!--/* 画面の上の帯（「一覧」を白丸にする） */-->
+<header th:replace="~{fragments/layout :: header('list')}"></header>
+
+<main class="list-main">
+    <div class="spot-list-head">
+        <h1>浮世絵の名所の一覧</h1>
+        <span class="spot-count" th:text="|${#lists.size(spots)}件|">0件</span>
+    </div>
+    <p class="hint">名所を選ぶと、詳しいページが開きます。</p>
+
+    <ul class="spot-cards">
+        <li th:each="spot : ${spots}">
+            <!--/* カードの部品（fragments/spot-card.html）を使う */-->
+            <a th:replace="~{fragments/spot-card :: card(${spot})}"></a>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

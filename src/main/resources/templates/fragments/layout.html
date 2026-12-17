@@ -5,7 +5,8 @@
     どのページでも使う部品をまとめたファイル
     ・commonHead：<head> の中に入れる共通の読み込み
     ・header(active)：画面の上の帯。active には今いるメニューの名前を渡す
-      （'map' を渡すと「地図」が白丸になる。何も光らせないときは '' を渡す）
+      （'map' を渡すと「地図」、'list' を渡すと「一覧」が白丸になる。
+        何も光らせないときは '' を渡す）
     使い方：th:replace="~{fragments/layout :: header('map')}"
     =========================================================
 */-->
@@ -43,8 +44,8 @@
     <nav class="site-nav">
         <!--/* th:classappend：条件に合うときだけ class を足す（今いるメニューを白丸にする） */-->
         <a class="nav-link" th:classappend="${active == 'map'} ? 'is-active'" th:href="@{/}">地図</a>
-        <!--/* トップの一覧（id="list" の場所）へ移動する。#list はページの中の場所を表す */-->
-        <a class="nav-link" th:href="@{/} + '#list'">一覧</a>
+        <!--/* 浮世絵の名所の一覧ページ（/ukiyoe）へ移動する */-->
+        <a class="nav-link" th:classappend="${active == 'list'} ? 'is-active'" th:href="@{/ukiyoe}">一覧</a>
     </nav>
 </header>
 

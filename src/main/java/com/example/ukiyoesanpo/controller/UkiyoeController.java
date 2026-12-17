@@ -35,6 +35,16 @@ public class UkiyoeController {
     }
 
     /**
+     * GET /ukiyoe  浮世絵の名所の一覧ページ
+     * 名所を全部取ってきて、"spots" という名前で画面に渡す。
+     */
+    @GetMapping("/ukiyoe")
+    public String list(Model model) {
+        model.addAttribute("spots", ukiyoeSpotRepository.findAllByOrderBySeriesAscSeriesNoAsc());
+        return "ukiyoe/list"; // templates/ukiyoe/list.html を表示する
+    }
+
+    /**
      * GET /ukiyoe/{id}  詳しいページ
      *
      * {id} の部分（例：/ukiyoe/3 なら 3）を、@PathVariable で受け取る。
