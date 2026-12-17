@@ -43,7 +43,8 @@
     <nav class="site-nav">
         <!--/* th:classappend：条件に合うときだけ class を足す（今いるメニューを白丸にする） */-->
         <a class="nav-link" th:classappend="${active == 'map'} ? 'is-active'" th:href="@{/}">地図</a>
-        <a class="nav-link" th:href="@{/(list)}" th:attr="href=@{/} + '#list'">一覧</a>
+        <!--/* トップの一覧（id="list" の場所）へ移動する。#list はページの中の場所を表す */-->
+        <a class="nav-link" th:href="@{/} + '#list'">一覧</a>
     </nav>
 </header>
 
