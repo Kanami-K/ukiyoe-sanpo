@@ -2,6 +2,7 @@
 // トップ画面の地図
 // ・Leaflet（地図のライブラリ）で、今の地図を表示する
 // ・/api/spots から名所のデータを受け取って、ピンを立てる
+// ・ピンを立て終わったら、ピンが全部ちょうど入る大きさに合わせる
 // =========================================================
 
 // ページの HTML を読み終わってから動かす
@@ -17,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 地図の中に書いてある「読み込み中」の文を消して、地図を作る
     mapElement.textContent = "";
 
-    // 東京の真ん中あたりを中心に、ズーム 12 で表示する
+    // まずは東京の真ん中あたりを表示しておく（データが届いたら、ピンに合わせて動かす）
     const map = L.map(mapElement).setView([35.70, 139.77], 12);
 
     // OpenStreetMap の地図の絵を読み込む。右下の出典表示は必ず入れるルール
@@ -70,11 +71,26 @@ document.addEventListener("DOMContentLoaded", () => {
             return response.json();
         })
         .then(spots => {
+            // 立てたピンの場所を集めておく箱
+            const positions = [];
+
             spots.forEach(spot => {
-                L.marker([spot.latitude, spot.longitude], { icon: ukiyoeIcon, title: spot.name })
+                const position = [spot.latitude, spot.longitude];
+                positions.push(position);
+
+                L.marker(position, { icon: ukiyoeIcon, title: spot.name })
                     .bindPopup(buildPopup(spot))
                     .addTo(map);
             });
+
+            // ===== ピンが全部入るように地図を合わせる =====
+            // ピンが1本以上あるときだけ行う（0本だと範囲を計算できない）
+            if (positions.length > 0) {
+                map.fitBounds(positions, {
+                    padding: [40, 40],  // 地図の端から40pxあけて、ピンが端に切れないようにする
+                    maxZoom: 15         // ピンが近すぎても、拡大しすぎないようにする
+                });
+            }
         })
         .catch(() => {
             // 読み込めなかったときは、地図の上にお知らせを出す（地図自体は残す）
