@@ -15,9 +15,20 @@
 
     <!--/* ===== 名前と題名 ===== */-->
     <div class="detail-head">
-        <span class="badge badge-ukiyoe">浮世絵の名所</span>
+        <div class="detail-badges">
+            <span class="badge badge-ukiyoe">浮世絵の名所</span>
+            <!--/* 季節の札（季節があるときだけ） */-->
+            <span th:if="${spot.season != null}"
+                  th:class="|badge season-${spot.season}|"
+                  th:text="${spot.seasonLabel}">春</span>
+        </div>
+        <!--/* 読み仮名は題名の上に小さく出す（あるときだけ） */-->
+        <p class="detail-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</p>
         <h1 th:text="${spot.name}">名所の名前</h1>
         <p class="detail-sub" th:text="|${spot.artist}「${spot.seriesLabel}」より|">歌川広重「名所江戸百景」より</p>
+        <!--/* 年代（国会図書館の API から取れたときだけ） */-->
+        <p class="detail-sub" th:if="${spot.publishedLabel != null}"
+           th:text="|制作：${spot.publishedLabel}|">制作：1857年（安政４）</p>
     </div>
 
     <!--/* ===== 浮世絵と、わたしの写真を左右に並べる ===== */-->
@@ -36,6 +47,12 @@
             <div class="compare-empty compare-empty-now">写真はまだ登録されていません。</div>
             <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
         </figure>
+    </section>
+
+    <!--/* ===== 絵の見どころ（説明があるときだけ） ===== */-->
+    <section class="info-card detail-description" th:if="${spot.description != null}">
+        <h2>絵の見どころ</h2>
+        <p class="info-text" th:text="${spot.description}">説明</p>
     </section>
 
     <!--/* ===== 場所とメモ ===== */-->

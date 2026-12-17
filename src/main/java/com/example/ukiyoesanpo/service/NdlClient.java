@@ -17,7 +17,7 @@ import java.util.Optional;
  * ・API キーは不要。だれでも無料で使える。
  * ・資料番号を渡すと、資料の情報（マニフェスト）が JSON で返ってくる。
  *   例：https://dl.ndl.go.jp/api/iiif/1312347/manifest.json
- * ・その中から「パブリックドメインかどうか」と「画像の住所」を読み取る。
+ * ・その中から「パブリックドメインかどうか」「画像の住所」「年代」を読み取る。
  * ・Flask でいう requests.get(url).json() にあたる処理を、RestClient で行う。
  */
 @Component
@@ -28,6 +28,16 @@ public class NdlClient {
 
     /** 画像の大きさ（幅600px。高さは元の絵の比率に合わせて自動で決まる） */
     private static final String IMAGE_SIZE = "/full/600,/0/default.jpg";
+
+    /**
+     * API から取り出した情報をまとめる入れ物。
+     *
+     * @param imageUrl      画像の URL
+     * @param publishedEra  和暦の年代（例：安政４）。無いときは null
+     * @param publishedYear 西暦の年（例：1857）。無いときは null
+     */
+    public record NdlArtwork(String imageUrl, String publishedEra, Integer publishedYear) {
+    }
 
     private final RestClient restClient;
 
@@ -47,25 +57,48 @@ public class NdlClient {
     }
 
     /**
-     * 資料番号から、画像の URL を作って返す。
+     * 資料番号から、画像の URL と年代を取ってくる。
      * パブリックドメイン（PDM）でない資料や、画像が無い資料のときは、空（Optional.empty()）を返す。
      *
      * @param pid 国会図書館の資料番号
-     * @return 画像の URL（取れなかったときは空）
+     * @return 画像の URL と年代（取れなかったときは空）
      */
-    public Optional<String> findPublicDomainImageUrl(Long pid) {
+    public Optional<NdlArtwork> findArtwork(Long pid) {
         // 例：GET https://dl.ndl.go.jp/api/iiif/1312347/manifest.json
         Manifest manifest = restClient.get()
                 .uri("/{pid}/manifest.json", pid)
                 .retrieve()
                 .body(Manifest.class);
 
-        if (manifest == null || !isPublicDomain(manifest)) {
+        if (manifest == null) {
             return Optional.empty();
         }
 
-        // sequences → 1つ目の canvases → 1つ目の images → resource → service → @id の順にたどる
-        // （@id の例：https://dl.ndl.go.jp/api/iiif/1312347/R0000001）
+        // "Access Restrictions" が "PDM"（パブリックドメイン）のものだけ使う
+        if (!"PDM".equalsIgnoreCase(findMetadata(manifest, "Access Restrictions"))) {
+            return Optional.empty();
+        }
+
+        String imageUrl = findImageUrl(manifest);
+        if (imageUrl == null) {
+            return Optional.empty();
+        }
+
+        // 年代："Publication Date" に和暦（例：安政４）、
+        // "Publication Date (W3CDTF fortmat)" に西暦（例：1857）が入っている
+        // （fortmat は国会図書館の JSON のつづりのまま。format のまちがいだが、合わせないと見つからない）
+        String publishedEra = findMetadata(manifest, "Publication Date");
+        Integer publishedYear = parseYear(findMetadata(manifest, "Publication Date (W3CDTF fortmat)"));
+
+        return Optional.of(new NdlArtwork(imageUrl, publishedEra, publishedYear));
+    }
+
+    /**
+     * sequences → 1つ目の canvases → 1つ目の images → resource → service → @id の順にたどって、
+     * 画像の URL を作る（@id の例：https://dl.ndl.go.jp/api/iiif/1312347/R0000001）。
+     * 思っていた形の JSON でなかったときは null を返す。
+     */
+    private String findImageUrl(Manifest manifest) {
         try {
             String serviceId = manifest.sequences().get(0)
                     .canvases().get(0)
@@ -73,29 +106,40 @@ public class NdlClient {
                     .resource()
                     .service()
                     .id();
-            if (serviceId == null) {
-                return Optional.empty();
-            }
-            return Optional.of(serviceId + IMAGE_SIZE);
+            return (serviceId == null) ? null : serviceId + IMAGE_SIZE;
         } catch (NullPointerException | IndexOutOfBoundsException e) {
-            // 思っていた形の JSON でなかったとき
-            return Optional.empty();
+            return null;
         }
     }
 
     /**
-     * metadata の中の "Access Restrictions" が "PDM"（パブリックドメイン）かどうかを調べる。
+     * metadata の中から、label がぴったり同じものを探して、その value を返す。
+     * 見つからないときは null。
      */
-    private boolean isPublicDomain(Manifest manifest) {
+    private String findMetadata(Manifest manifest, String label) {
         if (manifest.metadata() == null) {
-            return false;
+            return null;
         }
         for (Metadata item : manifest.metadata()) {
-            if ("Access Restrictions".equals(item.label())) {
-                return "PDM".equalsIgnoreCase(item.value());
+            if (label.equals(item.label())) {
+                return item.value();
             }
         }
-        return false;
+        return null;
+    }
+
+    /**
+     * "1857" のような文字から、年の数字を取り出す。先頭の4文字が数字でなければ null。
+     */
+    private Integer parseYear(String value) {
+        if (value == null || value.length() < 4) {
+            return null;
+        }
+        String first4 = value.substring(0, 4);
+        if (!first4.chars().allMatch(Character::isDigit)) {
+            return null;
+        }
+        return Integer.valueOf(first4);
     }
 
     // ===== API から返ってくる JSON の形（使う項目だけ） =====

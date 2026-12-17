@@ -44,6 +44,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const name = document.createElement("p");
         name.className = "popup-name";
         name.textContent = spot.name;
+        box.append(name);
+
+        // 読み仮名があるときだけ、名前の下に出す
+        if (spot.nameKana) {
+            const kana = document.createElement("p");
+            kana.className = "popup-kana";
+            kana.textContent = spot.nameKana;
+            box.append(kana);
+        }
 
         const label = document.createElement("p");
         label.className = "popup-label";
@@ -58,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
         link.href = spot.url;
         link.textContent = "詳しく見る";
 
-        box.append(name, label, place, link);
+        box.append(label, place, link);
         return box;
     }
 

@@ -40,8 +40,16 @@
                     <span class="spot-thumb" th:unless="${spot.imageUrl != null}" aria-hidden="true"></span>
                     <span class="spot-body">
                         <span class="spot-name" th:text="${spot.name}">名所の名前</span>
+                        <!--/* 読み仮名（あるときだけ） */-->
+                        <span class="spot-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</span>
                         <span class="spot-place" th:text="${spot.placeName}">今の場所</span>
-                        <span class="spot-series" th:text="${spot.seriesLabel}">シリーズ</span>
+                        <span class="spot-tags">
+                            <span class="spot-series" th:text="${spot.seriesLabel}">シリーズ</span>
+                            <!--/* 季節の札。class が season-tag season-SPRING のようになり、季節ごとに色が変わる */-->
+                            <span th:if="${spot.season != null}"
+                                  th:class="|season-tag season-${spot.season}|"
+                                  th:text="${spot.seasonLabel}">春</span>
+                        </span>
                     </span>
                 </a>
             </li>

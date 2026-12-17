@@ -29,6 +29,7 @@ public class SpotApiController {
      *
      * @param type       ピンの種類（"ukiyoe" = 浮世絵の名所。あとで "discovery" = わたしの発見 を足す）
      * @param name       名前
+     * @param nameKana   名前の読み仮名（無いときは null）
      * @param placeName  今の場所
      * @param label      小さく表示する説明（シリーズ名）
      * @param latitude   緯度
@@ -38,6 +39,7 @@ public class SpotApiController {
     public record MapSpot(
             String type,
             String name,
+            String nameKana,
             String placeName,
             String label,
             Double latitude,
@@ -59,6 +61,7 @@ public class SpotApiController {
                 .map(spot -> new MapSpot(
                         "ukiyoe",
                         spot.getName(),
+                        spot.getNameKana(),
                         spot.getPlaceName(),
                         spot.getSeriesLabel(),
                         spot.getLatitude(),

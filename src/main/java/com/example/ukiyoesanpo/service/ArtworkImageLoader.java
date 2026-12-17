@@ -12,11 +12,11 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 /**
- * アプリが起動したときに1回だけ動いて、浮世絵の画像の URL を取ってくる係。
+ * アプリが起動したときに1回だけ動いて、浮世絵の画像の URL と年代を取ってくる係。
  *
  * ・ApplicationRunner を実装したクラスは、起動が終わった直後に run() が呼ばれる。
- * ・画像の URL がまだ無くて、国会図書館の資料番号がある名所だけ、API に問い合わせる。
- *   （一度保存したら、次の起動からは問い合わせない）
+ * ・画像の URL か年代がまだ無くて、国会図書館の資料番号がある名所だけ、API に問い合わせる。
+ *   （両方そろったら、次の起動からは問い合わせない）
  * ・つながらなくても、アプリは止めない（画像は「準備中」のまま表示される）。
  */
 @Component
@@ -53,18 +53,24 @@ public class ArtworkImageLoader implements ApplicationRunner {
         int failed = 0;  // 取れなかった数
 
         for (UkiyoeSpot spot : ukiyoeSpotRepository.findAllByOrderBySeriesAscSeriesNoAsc()) {
-            // すでに画像がある名所と、国会図書館の資料番号が無い名所は飛ばす
-            if (spot.getImageUrl() != null || spot.getNdlPid() == null) {
+            // 国会図書館の資料番号が無い名所は飛ばす
+            if (spot.getNdlPid() == null) {
+                continue;
+            }
+            // 画像と年代がどちらもそろっている名所も飛ばす（もう取ってある）
+            if (spot.getImageUrl() != null && spot.getPublishedYear() != null) {
                 continue;
             }
 
             try {
-                Optional<String> imageUrl = ndlClient.findPublicDomainImageUrl(spot.getNdlPid());
-                if (imageUrl.isPresent()) {
-                    spot.updateImage(imageUrl.get(), NDL_CREDIT);
+                Optional<NdlClient.NdlArtwork> artwork = ndlClient.findArtwork(spot.getNdlPid());
+                if (artwork.isPresent()) {
+                    NdlClient.NdlArtwork found = artwork.get();
+                    spot.updateFromNdl(found.imageUrl(), NDL_CREDIT, found.publishedEra(), found.publishedYear());
                     ukiyoeSpotRepository.save(spot);
                     saved++;
-                    log.info("【浮世絵の画像】取れました：{}（国会図書館 {}）", spot.getName(), spot.getNdlPid());
+                    log.info("【浮世絵の画像】取れました：{}（国会図書館 {}）年代：{}",
+                            spot.getName(), spot.getNdlPid(), spot.getPublishedLabel());
                 } else {
                     failed++;
                     log.warn("【浮世絵の画像】パブリックドメインの画像がありません：{}（国会図書館 {}）",
