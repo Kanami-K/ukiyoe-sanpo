@@ -34,7 +34,10 @@
             <li th:each="spot : ${spots}">
                 <!--/* @{/ukiyoe/{id}(id=${spot.id})} で、/ukiyoe/1 のような URL を作る */-->
                 <a class="spot-card" th:href="@{/ukiyoe/{id}(id=${spot.id})}">
-                    <span class="spot-thumb" aria-hidden="true"></span>
+                    <!--/* 画像があるときは小さい画像、無いときは色の付いた四角 */-->
+                    <img class="spot-thumb spot-thumb-image" th:if="${spot.imageUrl != null}"
+                         th:src="${spot.imageUrl}" alt="" loading="lazy">
+                    <span class="spot-thumb" th:unless="${spot.imageUrl != null}" aria-hidden="true"></span>
                     <span class="spot-body">
                         <span class="spot-name" th:text="${spot.name}">名所の名前</span>
                         <span class="spot-place" th:text="${spot.placeName}">今の場所</span>

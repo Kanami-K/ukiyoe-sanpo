@@ -9,10 +9,13 @@ import jakarta.persistence.Table;
 /**
  * 浮世絵の名所（ukiyoe_spot テーブルの1行）を表すクラス。
  *
- * ・名所のデータはアプリ側で用意する（マイグレーション V2 で入れた）ので、
- *   画面から書き換えることはない。そのため setter（値を変えるメソッド）は作らない。
+ * ・名所のデータはアプリ側で用意する（マイグレーションで入れる）。
+ * ・画像の URL だけは、起動時に国立国会図書館の API から取ってきて保存するので、
+ *   それ専用のメソッド updateImage を用意している。
  * ・フィールド名 seriesNo は、自動で列名 series_no に対応づけられる
  *   （キャメルケース → スネークケース）。
+ * ・表には aic_artwork_id 列（V3 で追加、今は使っていない）もあるが、
+ *   Java 側で使わない列があっても問題ない。
  */
 @Entity
 @Table(name = "ukiyoe_spot")
@@ -53,11 +56,23 @@ public class UkiyoeSpot {
     /** 画像の出典（まだ無いときは null） */
     private String imageCredit;
 
-    /** The Met の作品番号（無いときは null） */
+    /** The Met の作品番号（今は使っていない。無いときは null） */
     private Long metObjectId;
+
+    /** 国立国会図書館デジタルコレクションの資料番号（V4 で追加。無いときは null） */
+    private Long ndlPid;
 
     /** JPA（データベースとのやり取りの仕組み）が使う、引数なしのコンストラクタ */
     protected UkiyoeSpot() {
+    }
+
+    /**
+     * 画像の URL と出典を保存する（起動時に API から取ってきたときに使う）。
+     * あとで repository.save(...) を呼ぶと、データベースに書き込まれる。
+     */
+    public void updateImage(String imageUrl, String imageCredit) {
+        this.imageUrl = imageUrl;
+        this.imageCredit = imageCredit;
     }
 
     // ===== 画面から値を読むための getter =====
@@ -74,6 +89,7 @@ public class UkiyoeSpot {
     public String getImageUrl() { return imageUrl; }
     public String getImageCredit() { return imageCredit; }
     public Long getMetObjectId() { return metObjectId; }
+    public Long getNdlPid() { return ndlPid; }
 
     /**
      * シリーズの日本語名を返す（画面に表示する用）。
