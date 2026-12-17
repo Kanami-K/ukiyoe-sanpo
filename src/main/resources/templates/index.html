@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>浮世絵さんぽ</title>
+    <!--/* 丸みのある日本語フォント（読み込めないときは普通のフォントで表示される） */-->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!--/* th:href="@{...}" で書くと、アプリの場所に合わせた正しいパスにしてくれる */-->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!--/* ===== 画面の上の帯（ロゴとメニュー） ===== */-->
+<header class="site-header">
+    <a class="site-logo" th:href="@{/}">
+        <!--/* ロゴ：ピンと富士山（案C） */-->
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+            <path d="M22 42C22 42 7 27 7 17a15 15 0 0 1 30 0c0 10-15 25-15 25z" fill="#FFFFFF"/>
+            <circle cx="22" cy="17" r="10.5" fill="#F3E3F2"/>
+            <path d="M14 22l6-9 2.5 3 1.5-2 6 8z" fill="#8A5689"/>
+            <path d="M13 23.5c2-1.6 3.6-1.6 5.6 0s3.6 1.6 5.6 0 3.6-1.6 5.6 0" fill="none" stroke="#4E8236" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="site-logo-text">
+            <span class="site-title">浮世絵さんぽ</span>
+            <span class="site-tagline">浮世絵の名所と、まち歩きで見つけた史跡を記録する地図</span>
+        </span>
+    </a>
+    <nav class="site-nav">
+        <a class="nav-link is-active" th:href="@{/}">地図</a>
+        <a class="nav-link" href="#list">一覧</a>
+    </nav>
+</header>
+
+<main class="top-main">
+    <!--/* ===== 一覧（地図が出ないときも、ここから選べる） ===== */-->
+    <section id="list" class="spot-list" aria-labelledby="list-title">
+        <div class="spot-list-head">
+            <h1 id="list-title">一覧</h1>
+            <!--/* ${#lists.size(spots)} で件数を数える */-->
+            <span class="spot-count" th:text="|浮世絵の名所 ${#lists.size(spots)}件|">浮世絵の名所 0件</span>
+        </div>
+        <p class="hint">地図が表示されない場合も、こちらから選択できます。</p>
+
+        <ul class="spot-cards">
+            <!--/* th:each で spots を1件ずつ取り出して、spot という名前で使う（Jinja の for と同じ） */-->
+            <li class="spot-card" th:each="spot : ${spots}">
+                <span class="spot-thumb" aria-hidden="true"></span>
+                <span class="spot-body">
+                    <!--/* th:text は、文字を安全に（HTMLとして解釈せずに）表示する */-->
+                    <span class="spot-name" th:text="${spot.name}">名所の名前</span>
+                    <span class="spot-place" th:text="${spot.placeName}">今の場所</span>
+                    <span class="spot-series" th:text="${spot.seriesLabel}">シリーズ</span>
+                </span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+</body>
+</html>

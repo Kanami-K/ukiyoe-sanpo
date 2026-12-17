@@ -1,0 +1,181 @@
+/* =========================================================
+   浮世絵さんぽ 共通の見た目
+   色：紅藤色（#C191C0）を中心に、文字やボタンは濃い紅藤色、
+       「わたしの発見」は若草色
+   ========================================================= */
+
+/* ----- 色の決まり（ここを変えると全体の色が変わる） ----- */
+:root {
+    --beni-fuji: #C191C0;        /* 紅藤色：上の帯 */
+    --beni-fuji-dark: #8A5689;   /* 濃い紅藤色：ボタン・枠 */
+    --beni-fuji-text: #6E3F6D;   /* 紅藤色の文字 */
+    --beni-fuji-pale: #F3E3F2;   /* うすい紅藤色 */
+    --wakakusa: #4E8236;         /* 若草色：わたしの発見・登録ボタン */
+    --wakakusa-pale: #DDEBCF;    /* うすい若草色 */
+    --bg: #FAF4F9;               /* 背景 */
+    --text: #3D3A45;             /* ふつうの文字 */
+    --text-muted: #6D6878;       /* うすい文字（お助けコメントなど） */
+    --border: #E9D3E8;           /* 枠線 */
+    --header-text: #3A2440;      /* 上の帯の文字 */
+}
+
+/* ----- 全体 ----- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+    line-height: 1.7;
+}
+
+a {
+    color: var(--beni-fuji-dark);
+}
+
+/* ----- 上の帯 ----- */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;               /* 幅がせまいときは折り返す */
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 32px;
+    background: var(--beni-fuji);
+}
+
+.site-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--header-text);
+    text-decoration: none;
+}
+
+.site-logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.site-title {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.site-tagline {
+    font-size: 13px;
+    color: #4A2F49;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nav-link {
+    padding: 10px 18px;
+    border-radius: 999px;
+    color: var(--header-text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* 今いるページのメニューは、白い丸で囲む */
+.nav-link.is-active {
+    background: #FFFFFF;
+    color: var(--beni-fuji-text);
+    font-weight: 700;
+}
+
+/* ----- トップ画面 ----- */
+.top-main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 32px 40px;
+}
+
+/* ----- 一覧 ----- */
+.spot-list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.spot-list-head h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.spot-count {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* お助けコメント（小さい文字の一言） */
+.hint {
+    margin: 4px 0 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.spot-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    /* 1枚あたり最低280px。入るだけ横に並べ、せまい画面では1列になる */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.spot-card {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+}
+
+/* 浮世絵の小さい画像の場所（画像を入れるまでは色の付いた四角） */
+.spot-thumb {
+    flex: none;
+    width: 52px;
+    height: 64px;
+    border-radius: 10px;
+    background: var(--beni-fuji-pale);
+}
+
+.spot-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.spot-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.spot-place {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.spot-series {
+    align-self: flex-start;
+    font-size: 12px;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--beni-fuji-pale);
+    color: var(--beni-fuji-text);
+}
