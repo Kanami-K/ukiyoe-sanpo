@@ -179,3 +179,134 @@ a {
     background: var(--beni-fuji-pale);
     color: var(--beni-fuji-text);
 }
+
+/* =========================================================
+   ここから：トップ画面の地図（手順9で追加）
+   ========================================================= */
+
+/* 地図と一覧を横に並べる。せまい画面では、地図の下に一覧が来る */
+.top-main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+/* 地図は広く取る */
+.map-area {
+    flex: 999 1 560px;
+    min-width: 0;
+}
+
+/* 一覧は右側に、せまく */
+.spot-list {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+/* 地図の枠 */
+.map {
+    height: 640px;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    background: #E6EFDC;   /* 地図が出るまでの色（うすい若草色） */
+    position: relative;
+}
+
+/* JavaScript が動かないときの文 */
+.map-fallback {
+    margin: 0;
+    padding: 24px;
+    color: var(--text-muted);
+}
+
+/* データを読み込めなかったときのお知らせ（地図の上に重ねる） */
+.map-notice {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #9B3F5F;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* 横並びのときは、一覧を地図と同じ高さにして、中だけスクロールさせる */
+@media (min-width: 900px) {
+    .spot-list {
+        max-height: 720px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    /* 一覧のカードは1列にする */
+    .spot-list .spot-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* せまい画面では、地図を少し低くする */
+@media (max-width: 600px) {
+    .map {
+        height: 420px;
+    }
+}
+
+/* ----- ピン：浮世絵の名所（白い丸に、濃い紅藤色の枠） ----- */
+.pin-ukiyoe {
+    background: #FFFFFF;
+    border: 4px solid var(--beni-fuji-dark);
+    border-radius: 50%;
+}
+
+/* ピンの真ん中に小さい点 */
+.pin-ukiyoe::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: var(--beni-fuji);
+}
+
+/* ----- ピンを押したときの吹き出し ----- */
+.leaflet-popup-content {
+    font-family: "Zen Maru Gothic", "Meiryo", sans-serif;
+}
+
+.popup p {
+    margin: 0;
+}
+
+.popup-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.popup-label {
+    margin-top: 2px !important;
+    font-size: 12px;
+    color: var(--beni-fuji-text);
+}
+
+.popup-place {
+    margin: 4px 0 10px !important;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.popup-link {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--beni-fuji-dark);
+    color: #FFFFFF !important;
+    text-decoration: none;
+    font-weight: 700;
+}

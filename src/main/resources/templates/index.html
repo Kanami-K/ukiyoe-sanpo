@@ -7,7 +7,9 @@
     <!--/* 丸みのある日本語フォント（読み込めないときは普通のフォントで表示される） */-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
-    <!--/* th:href="@{...}" で書くと、アプリの場所に合わせた正しいパスにしてくれる */-->
+    <!--/* 地図のライブラリ Leaflet の見た目 */-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!--/* このアプリの見た目（Leaflet のあとに読むと、こちらの指定が優先される） */-->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -34,21 +36,29 @@
 </header>
 
 <main class="top-main">
+    <!--/* ===== 地図 ===== */-->
+    <section class="map-area" aria-label="地図">
+        <!--/*
+            JavaScript が動くと、map.js がこの中の文を消して地図を表示する。
+            動かないときは、この文がそのまま見える。
+        */-->
+        <div id="map" class="map">
+            <p class="map-fallback">地図を表示するにはJavaScriptが必要です。右（または下）の一覧からお選びください。</p>
+        </div>
+    </section>
+
     <!--/* ===== 一覧（地図が出ないときも、ここから選べる） ===== */-->
     <section id="list" class="spot-list" aria-labelledby="list-title">
         <div class="spot-list-head">
             <h1 id="list-title">一覧</h1>
-            <!--/* ${#lists.size(spots)} で件数を数える */-->
             <span class="spot-count" th:text="|浮世絵の名所 ${#lists.size(spots)}件|">浮世絵の名所 0件</span>
         </div>
         <p class="hint">地図が表示されない場合も、こちらから選択できます。</p>
 
         <ul class="spot-cards">
-            <!--/* th:each で spots を1件ずつ取り出して、spot という名前で使う（Jinja の for と同じ） */-->
             <li class="spot-card" th:each="spot : ${spots}">
                 <span class="spot-thumb" aria-hidden="true"></span>
                 <span class="spot-body">
-                    <!--/* th:text は、文字を安全に（HTMLとして解釈せずに）表示する */-->
                     <span class="spot-name" th:text="${spot.name}">名所の名前</span>
                     <span class="spot-place" th:text="${spot.placeName}">今の場所</span>
                     <span class="spot-series" th:text="${spot.seriesLabel}">シリーズ</span>
@@ -58,5 +68,8 @@
     </section>
 </main>
 
+<!--/* 地図のライブラリ Leaflet と、このアプリの地図の処理（ページの最後で読む） */-->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/map.js}"></script>
 </body>
 </html>
