@@ -1,0 +1,24 @@
+# ===== ビルドでできるファイル（コミットしない）=====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# ===== IntelliJ の設定（PCごとに違うのでコミットしない）=====
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ===== このアプリが作るデータ（コミットしない）=====
+# データベースのファイル
+data/
+*.mv.db
+*.trace.db
+# 登録した写真
+uploads/
+
+# ===== OS が勝手に作るファイル（コミットしない）=====
+desktop.ini
+Thumbs.db
+.DS_Store
