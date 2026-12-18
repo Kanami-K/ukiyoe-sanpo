@@ -5,7 +5,7 @@
     <title th:text="|${spot.name}｜浮世絵さんぽ|">名所｜浮世絵さんぽ</title>
     <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
 </head>
-<!--/* page-detail：このページだけ、PCでは1画面に収める並べ方にする（style.css で指定） */-->
+<!--/* page-detail：このページだけの並べ方にする（style.css で指定） */-->
 <body class="page-detail">
 
 <!--/* 画面の上の帯（どのメニューも光らせない） */-->
@@ -39,33 +39,49 @@
         </div>
     </div>
 
-    <!--/* ===== 下：浮世絵・写真・右の列（PCでは3列、せまい画面では縦に並ぶ） ===== */-->
+    <!--/* ===== 下：浮世絵・写真・見どころ・場所・メモ ===== */-->
     <div class="detail-body">
         <!--/* 浮世絵と、わたしの写真を左右に並べる */-->
         <section class="compare" aria-label="浮世絵とわたしの写真をくらべる">
             <figure class="compare-card compare-edo">
                 <figcaption>江戸時代（浮世絵）</figcaption>
-                <!--/* 画像の URL があるときは画像を、ないときは「準備中」を出す */-->
-                <img class="compare-image" th:if="${spot.imageUrl != null}"
-                     th:src="${spot.imageUrl}" th:alt="${spot.printTitle}">
+                <!--/*
+                    画像の URL があるときは、画像をリンクで囲む。
+                    クリックすると、image-viewer.js がページの上に大きく表示する
+                    （JavaScript が動かないときは、新しいタブで開く）。
+                    #strings.replace で、URL の中の「/600,/」（幅600px）を「/1200,/」（幅1200px）に置きかえる。
+                    target="_blank" は新しいタブで開く指定、rel="noopener" は安全のための決まりごと。
+                */-->
+                <a class="compare-link" th:if="${spot.imageUrl != null}"
+                   th:href="${#strings.replace(spot.imageUrl, '/600,/', '/1200,/')}"
+                   target="_blank" rel="noopener"
+                   th:title="|${spot.name}を大きく表示します|">
+                    <img class="compare-image" th:src="${spot.imageUrl}" th:alt="${spot.printTitle}">
+                </a>
                 <div class="compare-empty" th:unless="${spot.imageUrl != null}">浮世絵の画像は準備中です。</div>
-                <p class="credit" th:if="${spot.imageCredit != null}" th:text="|画像：${spot.imageCredit}|">画像：出典</p>
+                <p class="credit" th:if="${spot.imageCredit != null}"
+                   th:text="|画像：${spot.imageCredit}（クリックで拡大）|">画像：出典（クリックで拡大）</p>
             </figure>
 
             <figure class="compare-card compare-now">
                 <figcaption>現在（わたしが撮った写真）</figcaption>
-                <!--/* 写真があるときは写真を、ないときは「まだ登録されていません」を出す */-->
-                <img class="compare-image compare-photo"
-                     th:if="${visit != null and visit.photoFile != null}"
-                     th:src="@{/photos/{f}(f=${visit.photoFile})}"
-                     th:alt="|${spot.name}の現在の様子（わたしが撮った写真）|">
+                <!--/* 写真があるときは写真を（クリックで大きく表示）、ないときは「まだ登録されていません」を出す */-->
+                <a class="compare-link" th:if="${visit != null and visit.photoFile != null}"
+                   th:href="@{/photos/{f}(f=${visit.photoFile})}"
+                   target="_blank" rel="noopener"
+                   title="写真を大きく表示します">
+                    <img class="compare-image compare-photo"
+                         th:src="@{/photos/{f}(f=${visit.photoFile})}"
+                         th:alt="|${spot.name}の現在の様子（わたしが撮った写真）|">
+                </a>
                 <div class="compare-empty compare-empty-now"
                      th:unless="${visit != null and visit.photoFile != null}">写真はまだ登録されていません。</div>
-                <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
+                <p class="hint" th:if="${visit != null and visit.photoFile != null}">写真をクリックすると、大きく表示されます。</p>
+                <p class="hint" th:unless="${visit != null and visit.photoFile != null}">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
             </figure>
         </section>
 
-        <!--/* 右の列：絵の見どころ・場所・わたしのメモ（PCでは、長いときはこの列の中だけスクロール） */-->
+        <!--/* 絵の見どころ・場所・わたしのメモ */-->
         <div class="detail-side">
             <!--/* 絵の見どころ（説明があるときだけ） */-->
             <section class="info-card detail-description" th:if="${spot.description != null}">
@@ -110,7 +126,19 @@
     </div>
 </main>
 
+<!--/*
+    ===== 絵と写真を大きく表示するダイアログ =====
+    ふだんは見えない。image-viewer.js が showModal() を呼ぶと、ページの上に重ねて表示される。
+    Esc キーで閉じられるのは、dialog のしくみ（自動）。
+*/-->
+<dialog id="image-viewer" class="image-viewer" aria-label="画像の拡大表示">
+    <button type="button" class="viewer-close" aria-label="閉じる">×</button>
+    <img class="viewer-image" alt="">
+    <p class="viewer-hint">絵をクリックすると、拡大・縮小できます。×ボタン、Escキー、または絵のまわりをクリックすると閉じます。</p>
+</dialog>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script th:src="@{/js/detail-map.js}"></script>
+<script th:src="@{/js/image-viewer.js}"></script>
 </body>
 </html>

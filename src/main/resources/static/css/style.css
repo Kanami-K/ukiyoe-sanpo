@@ -844,3 +844,136 @@ a.spot-card:focus-visible {
         margin: 0;
     }
 }
+
+
+/* =========================================================
+   ここから：絵と写真を画面の高さに合わせ、クリックで拡大（手順20で追加）
+   ========================================================= */
+/* 絵と写真を囲むリンク（クリックで大きい画像が開く） */
+.compare-link {
+    display: block;
+    border-radius: 18px;
+    cursor: zoom-in;   /* マウスを乗せると虫めがねの形になる */
+}
+
+/* キーボードで選んだときに、どこを選んでいるか分かるように枠を出す */
+.compare-link:focus-visible {
+    outline: 3px solid var(--beni-fuji);
+    outline-offset: 2px;
+}
+
+/* PCの広い画面（幅1100px以上）：絵と写真の枠を、画面の高さに収まる大きさにする */
+@media (min-width: 1100px) {
+    /*
+       枠の高さ ＝ 画面の高さ（100vh）− 160px
+       160px は、枠の中の見出し・出典の文・余白の分。
+       これで、絵の全体がかならず1画面に収まる。
+       max(360px, …) で、画面がとても低いときも360pxより小さくならないようにする。
+    */
+    body.page-detail .compare-image,
+    body.page-detail .compare-empty {
+        width: 100%;
+        aspect-ratio: auto;
+        height: max(360px, calc(100vh - 160px));
+    }
+}
+
+
+/* =========================================================
+   ここから：絵と写真の拡大表示（手順21で追加）
+   ========================================================= */
+/* ダイアログ全体：画面いっぱいの暗い背景 */
+.image-viewer {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 56px 24px 40px;
+    border: none;
+    background: rgba(20, 16, 24, 0.92);
+}
+
+/* 開いているときだけ、中身を真ん中に並べる */
+.image-viewer[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ダイアログの後ろの部分（暗くするのは .image-viewer の背景で行うので、ここは透明） */
+.image-viewer::backdrop {
+    background: transparent;
+}
+
+/* 大きい画像：画面からはみ出さない大きさにする */
+.viewer-image {
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* 右上の×ボタン */
+.viewer-close {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--beni-fuji-text);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.viewer-close:hover,
+.viewer-close:focus-visible {
+    background: var(--beni-fuji-pale);
+    outline: 3px solid var(--beni-fuji);
+}
+
+/* 下の「閉じ方」の一言 */
+.viewer-hint {
+    margin: 0;
+    font-size: 13px;
+    color: #E8DDE8;
+}
+
+
+/* =========================================================
+   ここから：拡大表示の中での拡大・縮小（手順21で追加）
+   ========================================================= */
+/* 画面に収めているとき：虫めがねの＋ */
+.viewer-image {
+    cursor: zoom-in;
+}
+
+/* 拡大しているとき：ダイアログの中をスクロールできるようにする */
+.image-viewer.is-zoomed {
+    overflow: auto;
+}
+
+/* 拡大しているときは、真ん中そろえをやめて上から並べる
+   （真ん中そろえのままだと、絵の上の部分がスクロールしても見えなくなるため） */
+.image-viewer.is-zoomed[open] {
+    display: block;
+    text-align: center;
+}
+
+/* 拡大しているとき：画像を元の大きさで表示する（虫めがねの－） */
+.image-viewer.is-zoomed .viewer-image {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+}
+
+.image-viewer.is-zoomed .viewer-hint {
+    margin-top: 12px;
+}
