@@ -26,8 +26,14 @@ public class NdlClient {
     /** 国会図書館の IIIF API の住所 */
     private static final String API_BASE = "https://dl.ndl.go.jp/api/iiif";
 
-    /** 画像の大きさ（幅600px。高さは元の絵の比率に合わせて自動で決まる） */
-    private static final String IMAGE_SIZE = "/full/600,/0/default.jpg";
+    /**
+     * 画像の切り取る範囲と大きさ（IIIF の決まった書き方）。
+     * ・pct:12,10,79,77 … 左から12%、上から10%の位置から、幅79%・高さ77%を切り取る
+     *   （撮影のときに写っている色見本・目盛り・黒い帯を取りのぞくため）
+     * ・600, … 幅600px（高さは比率に合わせて自動で決まる）
+     * ・0 … 回転しない
+     */
+    private static final String IMAGE_PATH = "/pct:12,10,79,77/600,/0/default.jpg";
 
     /**
      * API から取り出した情報をまとめる入れ物。
@@ -106,7 +112,7 @@ public class NdlClient {
                     .resource()
                     .service()
                     .id();
-            return (serviceId == null) ? null : serviceId + IMAGE_SIZE;
+            return (serviceId == null) ? null : serviceId + IMAGE_PATH;
         } catch (NullPointerException | IndexOutOfBoundsException e) {
             return null;
         }

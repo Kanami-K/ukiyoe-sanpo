@@ -17,6 +17,8 @@ import java.util.Optional;
  * ・ApplicationRunner を実装したクラスは、起動が終わった直後に run() が呼ばれる。
  * ・画像の URL か年代がまだ無くて、国会図書館の資料番号がある名所だけ、API に問い合わせる。
  *   （両方そろったら、次の起動からは問い合わせない）
+ * ・画像の URL がすでに入っているときは、それを残す
+ *   （マイグレーションで絵ごとに切り取る範囲を決めた URL を、上書きしないため）
  * ・つながらなくても、アプリは止めない（画像は「準備中」のまま表示される）。
  */
 @Component
@@ -66,7 +68,11 @@ public class ArtworkImageLoader implements ApplicationRunner {
                 Optional<NdlClient.NdlArtwork> artwork = ndlClient.findArtwork(spot.getNdlPid());
                 if (artwork.isPresent()) {
                     NdlClient.NdlArtwork found = artwork.get();
-                    spot.updateFromNdl(found.imageUrl(), NDL_CREDIT, found.publishedEra(), found.publishedYear());
+
+                    // 画像の URL がすでにあれば、それを残す（無いときだけ API の URL を使う）
+                    String imageUrl = (spot.getImageUrl() != null) ? spot.getImageUrl() : found.imageUrl();
+
+                    spot.updateFromNdl(imageUrl, NDL_CREDIT, found.publishedEra(), found.publishedYear());
                     ukiyoeSpotRepository.save(spot);
                     saved++;
                     log.info("【浮世絵の画像】取れました：{}（国会図書館 {}）年代：{}",
