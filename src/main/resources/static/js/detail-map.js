@@ -1,6 +1,8 @@
 // =========================================================
 // 詳しいページの「場所」の小さな地図
 // ・HTML の data-lat / data-lng / data-name を読んで、ピンを1本立てる
+// ・data-type="discovery" のときは、わたしの発見のピン（緑のひし形）にする
+//   （書いていないときは、浮世絵の名所のピン（丸いむらさき））
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -16,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lat = Number(mapElement.dataset.lat);
     const lng = Number(mapElement.dataset.lng);
     const name = mapElement.dataset.name;
+    const isDiscovery = mapElement.dataset.type === "discovery";
 
     mapElement.textContent = "";
 
@@ -27,12 +30,10 @@ document.addEventListener("DOMContentLoaded", () => {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-    // トップと同じ形のピン
-    const ukiyoeIcon = L.divIcon({
-        className: "pin pin-ukiyoe",
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
-    });
+    // ピンの形を決める（わたしの発見：緑のひし形／浮世絵の名所：丸いむらさき）
+    const icon = isDiscovery
+        ? L.divIcon({ className: "pin pin-discovery", iconSize: [30, 30], iconAnchor: [15, 15] })
+        : L.divIcon({ className: "pin pin-ukiyoe", iconSize: [34, 34], iconAnchor: [17, 17] });
 
-    L.marker([lat, lng], { icon: ukiyoeIcon, title: name }).addTo(map);
+    L.marker([lat, lng], { icon: icon, title: name }).addTo(map);
 });

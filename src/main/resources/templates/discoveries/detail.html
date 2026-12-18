@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="|${discovery.name}｜浮世絵さんぽ|">史跡｜浮世絵さんぽ</title>
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main class="detail-main">
+    <a class="back-link" th:href="@{/}">← 地図に戻る</a>
+
+    <!--/* 登録したあとのお知らせ（登録した直後に1回だけ出る） */-->
+    <p class="flash" th:if="${message != null}" th:text="${message}">史跡を登録しました。</p>
+
+    <div class="detail-head">
+        <span class="badge badge-discovery">わたしの発見</span>
+        <h1 th:text="${discovery.name}">史跡の名前</h1>
+        <p class="detail-sub" th:if="${discovery.foundOn != null}"
+           th:text="|発見日：${#temporals.format(discovery.foundOn, 'yyyy年M月d日')}|">発見日：2026年12月18日</p>
+    </div>
+
+    <section class="detail-info">
+        <!--/* ===== 場所 ===== */-->
+        <div class="info-card">
+            <h2>場所</h2>
+            <!--/* data-type="discovery" で、detail-map.js が緑のひし形のピンを立てる */-->
+            <div id="detail-map" class="detail-map"
+                 data-type="discovery"
+                 th:data-lat="${discovery.latitude}"
+                 th:data-lng="${discovery.longitude}"
+                 th:data-name="${discovery.name}">
+                <p class="map-fallback"
+                   th:text="|緯度 ${discovery.latitude}、経度 ${discovery.longitude}|">緯度・経度</p>
+            </div>
+        </div>
+
+        <!--/* ===== 看板の内容とメモ ===== */-->
+        <div class="info-card">
+            <h2>看板の内容</h2>
+            <p class="info-text memo-text" th:if="${discovery.signText != null}" th:text="${discovery.signText}">看板の内容</p>
+            <p class="info-text info-muted" th:unless="${discovery.signText != null}">看板の内容は登録されていません。</p>
+
+            <h2>わたしのメモ</h2>
+            <p class="info-text memo-text" th:if="${discovery.memo != null}" th:text="${discovery.memo}">メモ</p>
+            <p class="info-text info-muted" th:unless="${discovery.memo != null}">メモは登録されていません。</p>
+        </div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/detail-map.js}"></script>
+</body>
+</html>

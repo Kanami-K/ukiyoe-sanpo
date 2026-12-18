@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>史跡の登録｜浮世絵さんぽ</title>
+    <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
+</head>
+<body>
+
+<!--/* 画面の上の帯（「史跡を登録」を白丸にする） */-->
+<header th:replace="~{fragments/layout :: header('register')}"></header>
+
+<main class="detail-main">
+    <a class="back-link" th:href="@{/}">← 地図に戻る</a>
+
+    <div class="detail-head">
+        <span class="badge badge-discovery">わたしの発見</span>
+        <h1>史跡の登録</h1>
+        <p class="detail-sub">まち歩きで見つけた看板や石碑などを記録します。</p>
+    </div>
+
+    <form class="form-card" method="post" th:action="@{/discoveries}" th:object="${discoveryForm}">
+
+        <!--/* 入力にまちがいがあるときだけ、上にお知らせを出す */-->
+        <p class="form-alert" th:if="${#fields.hasAnyErrors()}">
+            入力内容を確認してください。ほかの入力内容は保持されています。
+        </p>
+
+        <!--/* ===== 名前 ===== */-->
+        <div class="form-field">
+            <label for="name">名前 <span class="required">必須</span></label>
+            <input type="text" th:field="*{name}" maxlength="50" class="input-wide"
+                   placeholder="例：〇〇の渡し跡"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-error'">
+            <p class="hint">看板や石碑に書いてある名前を入力してください（50文字まで）。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">エラー</p>
+        </div>
+
+        <!--/* ===== 場所 ===== */-->
+        <div class="form-field">
+            <span class="field-label">場所 <span class="required">必須</span></span>
+            <!--/*
+                discovery-form-map.js が、ここに地図を出す。
+                地図をクリックすると、下の緯度・経度の欄に数字が入る。
+            */-->
+            <div id="pick-map" class="pick-map">
+                <p class="map-fallback">地図を表示するにはJavaScriptが必要です。下の欄に緯度・経度を入力してください。</p>
+            </div>
+            <p class="hint">地図をクリックすると、その場所に緑のピンが立ちます。ピンはクリックし直すと動かせます。</p>
+
+            <!--/* 緯度・経度の欄（地図が使えないときは、ここに直接入力できる） */-->
+            <div class="latlng-fields">
+                <label class="latlng-field">
+                    <span>緯度</span>
+                    <input type="number" th:field="*{latitude}" step="any" min="-90" max="90"
+                           th:classappend="${#fields.hasErrors('latitude')} ? 'is-error'">
+                </label>
+                <label class="latlng-field">
+                    <span>経度</span>
+                    <input type="number" th:field="*{longitude}" step="any" min="-180" max="180"
+                           th:classappend="${#fields.hasErrors('longitude')} ? 'is-error'">
+                </label>
+            </div>
+            <!--/* 緯度と経度の両方にエラーがあっても、同じ文が2回出ないように、1つだけ出す */-->
+            <p class="field-error" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}">エラー</p>
+            <p class="field-error" th:if="${!#fields.hasErrors('latitude') and #fields.hasErrors('longitude')}"
+               th:errors="*{longitude}">エラー</p>
+        </div>
+
+        <!--/* ===== 看板の内容 ===== */-->
+        <div class="form-field">
+            <label for="signText">看板の内容</label>
+            <textarea th:field="*{signText}" rows="6" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('signText')} ? 'is-error'"></textarea>
+            <p class="hint">看板や説明板に書いてあることを、書き写してください（1000文字まで）。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('signText')}" th:errors="*{signText}">エラー</p>
+        </div>
+
+        <!--/* ===== メモ ===== */-->
+        <div class="form-field">
+            <label for="memo">わたしのメモ</label>
+            <textarea th:field="*{memo}" rows="5" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('memo')} ? 'is-error'"></textarea>
+            <p class="hint">見つけたときの様子や、気づいたことなどを自由にお書きください（1000文字まで）。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('memo')}" th:errors="*{memo}">エラー</p>
+        </div>
+
+        <!--/* ===== 発見日 ===== */-->
+        <div class="form-field">
+            <label for="foundOn">発見日</label>
+            <input type="date" th:field="*{foundOn}" th:max="${today}"
+                   th:classappend="${#fields.hasErrors('foundOn')} ? 'is-error'">
+            <p class="hint">見つけた日を選択してください。空のままでも登録できます。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('foundOn')}" th:errors="*{foundOn}">エラー</p>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-green">登録する</button>
+            <a class="button button-secondary" th:href="@{/}">キャンセル</a>
+        </div>
+    </form>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/discovery-form-map.js}"></script>
+</body>
+</html>

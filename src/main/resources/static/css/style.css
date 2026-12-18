@@ -977,3 +977,112 @@ a.spot-card:focus-visible {
 .image-viewer.is-zoomed .viewer-hint {
     margin-top: 12px;
 }
+
+
+/* =========================================================
+   ここから：わたしの発見（手順22で追加）
+   ========================================================= */
+/* ----- ピン：わたしの発見（緑のひし形） -----
+   Leaflet はピンの位置を transform で決めているので、ピンそのものは回転させず、
+   ::before（中に作る四角）を45度回してひし形にする */
+.pin-discovery {
+    background: transparent;
+}
+
+.pin-discovery::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: var(--wakakusa);
+    border: 3px solid #FFFFFF;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--wakakusa);
+    transform: rotate(45deg);
+}
+
+/* ----- 「わたしの発見」の札 ----- */
+.badge-discovery {
+    background: var(--wakakusa-pale);
+    color: #3C6A28;
+}
+
+/* ----- ヘッダーの「史跡を登録」ボタン（若草色） ----- */
+.nav-register {
+    background: var(--wakakusa);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.nav-register:hover {
+    background: #3C6A28;
+}
+
+/* 登録画面にいるときは、白い丸に緑の文字 */
+.nav-register.is-active {
+    background: #FFFFFF;
+    color: #3C6A28;
+}
+
+/* ----- 若草色のボタン（「登録する」など） ----- */
+.button-green {
+    background: var(--wakakusa);
+}
+
+.button-green:hover {
+    background: #3C6A28;
+}
+
+/* ----- 登録画面 ----- */
+/* 「必須」の小さな札 */
+.required {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #FDECEA;
+    color: #8C1D18;
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+/* label ではない見出し（「場所」など） */
+.field-label {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* 名前の入力欄は横に広く */
+.form-field .input-wide {
+    align-self: stretch;
+    max-width: 520px;
+}
+
+/* 場所を選ぶ地図 */
+.pick-map {
+    height: 360px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    background: #E6EFDC;
+    cursor: crosshair;   /* 十字の形にして、クリックで場所を選べることを伝える */
+}
+
+/* 緯度・経度の欄を横に並べる */
+.latlng-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.latlng-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.latlng-field input {
+    width: 160px;
+}
