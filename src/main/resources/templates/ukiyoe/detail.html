@@ -5,99 +5,109 @@
     <title th:text="|${spot.name}｜浮世絵さんぽ|">名所｜浮世絵さんぽ</title>
     <th:block th:replace="~{fragments/layout :: commonHead}"></th:block>
 </head>
-<body>
+<!--/* page-detail：このページだけ、PCでは1画面に収める並べ方にする（style.css で指定） */-->
+<body class="page-detail">
 
 <!--/* 画面の上の帯（どのメニューも光らせない） */-->
 <header th:replace="~{fragments/layout :: header('')}"></header>
 
 <main class="detail-main">
-    <a class="back-link" th:href="@{/}">← 地図に戻る</a>
+    <!--/* ===== 上：戻るリンク・お知らせ・題名 ===== */-->
+    <div class="detail-top">
+        <a class="back-link" th:href="@{/}">← 地図に戻る</a>
 
-    <!--/* 保存したあとのお知らせ（保存した直後に1回だけ出る） */-->
-    <p class="flash" th:if="${message != null}" th:text="${message}">保存しました。</p>
+        <!--/* 保存したあとのお知らせ（保存した直後に1回だけ出る） */-->
+        <p class="flash" th:if="${message != null}" th:text="${message}">保存しました。</p>
 
-    <!--/* ===== 名前と題名 ===== */-->
-    <div class="detail-head">
-        <div class="detail-badges">
-            <span class="badge badge-ukiyoe">浮世絵の名所</span>
-            <!--/* 季節の札（季節があるときだけ） */-->
-            <span th:if="${spot.season != null}"
-                  th:class="|badge season-${spot.season}|"
-                  th:text="${spot.seasonLabel}">春</span>
+        <div class="detail-head">
+            <div class="detail-badges">
+                <span class="badge badge-ukiyoe">浮世絵の名所</span>
+                <!--/* 季節の札（季節があるときだけ） */-->
+                <span th:if="${spot.season != null}"
+                      th:class="|badge season-${spot.season}|"
+                      th:text="${spot.seasonLabel}">春</span>
+            </div>
+            <!--/* 読み仮名は題名の上に小さく出す（あるときだけ） */-->
+            <p class="detail-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</p>
+            <h1 th:text="${spot.name}">名所の名前</h1>
+            <div class="detail-subs">
+                <p class="detail-sub" th:text="|${spot.artist}「${spot.seriesLabel}」より|">歌川広重「名所江戸百景」より</p>
+                <!--/* 年代（国会図書館の API から取れたときだけ） */-->
+                <p class="detail-sub" th:if="${spot.publishedLabel != null}"
+                   th:text="|制作：${spot.publishedLabel}|">制作：1857年（安政４）</p>
+            </div>
         </div>
-        <!--/* 読み仮名は題名の上に小さく出す（あるときだけ） */-->
-        <p class="detail-kana" th:if="${spot.nameKana != null}" th:text="${spot.nameKana}">よみがな</p>
-        <h1 th:text="${spot.name}">名所の名前</h1>
-        <p class="detail-sub" th:text="|${spot.artist}「${spot.seriesLabel}」より|">歌川広重「名所江戸百景」より</p>
-        <!--/* 年代（国会図書館の API から取れたときだけ） */-->
-        <p class="detail-sub" th:if="${spot.publishedLabel != null}"
-           th:text="|制作：${spot.publishedLabel}|">制作：1857年（安政４）</p>
     </div>
 
-    <!--/* ===== 浮世絵と、わたしの写真を左右に並べる ===== */-->
-    <section class="compare" aria-label="浮世絵とわたしの写真をくらべる">
-        <figure class="compare-card compare-edo">
-            <figcaption>江戸時代（浮世絵）</figcaption>
-            <!--/* 画像の URL があるときは画像を、ないときは「準備中」を出す */-->
-            <img class="compare-image" th:if="${spot.imageUrl != null}"
-                 th:src="${spot.imageUrl}" th:alt="${spot.printTitle}">
-            <div class="compare-empty" th:unless="${spot.imageUrl != null}">浮世絵の画像は準備中です。</div>
-            <p class="credit" th:if="${spot.imageCredit != null}" th:text="|画像：${spot.imageCredit}|">画像：出典</p>
-        </figure>
+    <!--/* ===== 下：浮世絵・写真・右の列（PCでは3列、せまい画面では縦に並ぶ） ===== */-->
+    <div class="detail-body">
+        <!--/* 浮世絵と、わたしの写真を左右に並べる */-->
+        <section class="compare" aria-label="浮世絵とわたしの写真をくらべる">
+            <figure class="compare-card compare-edo">
+                <figcaption>江戸時代（浮世絵）</figcaption>
+                <!--/* 画像の URL があるときは画像を、ないときは「準備中」を出す */-->
+                <img class="compare-image" th:if="${spot.imageUrl != null}"
+                     th:src="${spot.imageUrl}" th:alt="${spot.printTitle}">
+                <div class="compare-empty" th:unless="${spot.imageUrl != null}">浮世絵の画像は準備中です。</div>
+                <p class="credit" th:if="${spot.imageCredit != null}" th:text="|画像：${spot.imageCredit}|">画像：出典</p>
+            </figure>
 
-        <figure class="compare-card compare-now">
-            <figcaption>現在（わたしが撮った写真）</figcaption>
-            <!--/* 写真があるときは写真を、ないときは「まだ登録されていません」を出す */-->
-            <img class="compare-image compare-photo"
-                 th:if="${visit != null and visit.photoFile != null}"
-                 th:src="@{/photos/{f}(f=${visit.photoFile})}"
-                 th:alt="|${spot.name}の現在の様子（わたしが撮った写真）|">
-            <div class="compare-empty compare-empty-now"
-                 th:unless="${visit != null and visit.photoFile != null}">写真はまだ登録されていません。</div>
-            <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
-        </figure>
-    </section>
+            <figure class="compare-card compare-now">
+                <figcaption>現在（わたしが撮った写真）</figcaption>
+                <!--/* 写真があるときは写真を、ないときは「まだ登録されていません」を出す */-->
+                <img class="compare-image compare-photo"
+                     th:if="${visit != null and visit.photoFile != null}"
+                     th:src="@{/photos/{f}(f=${visit.photoFile})}"
+                     th:alt="|${spot.name}の現在の様子（わたしが撮った写真）|">
+                <div class="compare-empty compare-empty-now"
+                     th:unless="${visit != null and visit.photoFile != null}">写真はまだ登録されていません。</div>
+                <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
+            </figure>
+        </section>
 
-    <!--/* ===== 絵の見どころ（説明があるときだけ） ===== */-->
-    <section class="info-card detail-description" th:if="${spot.description != null}">
-        <h2>絵の見どころ</h2>
-        <p class="info-text" th:text="${spot.description}">説明</p>
-    </section>
+        <!--/* 右の列：絵の見どころ・場所・わたしのメモ（PCでは、長いときはこの列の中だけスクロール） */-->
+        <div class="detail-side">
+            <!--/* 絵の見どころ（説明があるときだけ） */-->
+            <section class="info-card detail-description" th:if="${spot.description != null}">
+                <h2>絵の見どころ</h2>
+                <p class="info-text" th:text="${spot.description}">説明</p>
+            </section>
 
-    <!--/* ===== 場所とメモ ===== */-->
-    <section class="detail-info">
-        <div class="info-card">
-            <h2>場所</h2>
-            <!--/*
-                緯度・経度と名前を data- の属性に入れておき、detail-map.js が読み取って地図にする。
-                JavaScript が動かないときは、中の文（場所の名前）がそのまま見える。
-            */-->
-            <div id="detail-map" class="detail-map"
-                 th:data-lat="${spot.latitude}"
-                 th:data-lng="${spot.longitude}"
-                 th:data-name="${spot.name}">
-                <p class="map-fallback" th:text="${spot.placeName}">今の場所</p>
-            </div>
-            <p class="info-text" th:text="|現在の場所：${spot.placeName}|">現在の場所</p>
+            <section class="detail-info">
+                <div class="info-card">
+                    <h2>場所</h2>
+                    <!--/*
+                        緯度・経度と名前を data- の属性に入れておき、detail-map.js が読み取って地図にする。
+                        JavaScript が動かないときは、中の文（場所の名前）がそのまま見える。
+                    */-->
+                    <div id="detail-map" class="detail-map"
+                         th:data-lat="${spot.latitude}"
+                         th:data-lng="${spot.longitude}"
+                         th:data-name="${spot.name}">
+                        <p class="map-fallback" th:text="${spot.placeName}">今の場所</p>
+                    </div>
+                    <p class="info-text" th:text="|現在の場所：${spot.placeName}|">現在の場所</p>
+                </div>
+
+                <div class="info-card">
+                    <h2>わたしのメモ</h2>
+                    <!--/* 登録してあるとき：訪問日とメモを出す */-->
+                    <th:block th:if="${visit != null and visit.hasMemoOrDate()}">
+                        <p class="visit-date" th:if="${visit.visitedOn != null}"
+                           th:text="|訪問日：${#temporals.format(visit.visitedOn, 'yyyy年M月d日')}|">訪問日：2026年12月17日</p>
+                        <!--/* 改行もそのまま見えるように、CSS の white-space: pre-wrap を使う */-->
+                        <p class="info-text memo-text" th:if="${visit.memo != null}" th:text="${visit.memo}">メモ</p>
+                    </th:block>
+                    <!--/* まだ登録していないとき */-->
+                    <p class="info-text info-muted" th:unless="${visit != null and visit.hasMemoOrDate()}">
+                        メモはまだ登録されていません。
+                    </p>
+                    <a class="button button-small" th:href="@{/ukiyoe/{id}/edit(id=${spot.id})}"
+                       th:text="${visit != null and visit.hasAnything()} ? '写真とメモを編集する' : '写真とメモを登録する'">写真とメモを登録する</a>
+                </div>
+            </section>
         </div>
-
-        <div class="info-card">
-            <h2>わたしのメモ</h2>
-            <!--/* 登録してあるとき：訪問日とメモを出す */-->
-            <th:block th:if="${visit != null and visit.hasMemoOrDate()}">
-                <p class="visit-date" th:if="${visit.visitedOn != null}"
-                   th:text="|訪問日：${#temporals.format(visit.visitedOn, 'yyyy年M月d日')}|">訪問日：2026年12月17日</p>
-                <!--/* 改行もそのまま見えるように、CSS の white-space: pre-wrap を使う */-->
-                <p class="info-text memo-text" th:if="${visit.memo != null}" th:text="${visit.memo}">メモ</p>
-            </th:block>
-            <!--/* まだ登録していないとき */-->
-            <p class="info-text info-muted" th:unless="${visit != null and visit.hasMemoOrDate()}">
-                メモはまだ登録されていません。
-            </p>
-            <a class="button button-small" th:href="@{/ukiyoe/{id}/edit(id=${spot.id})}"
-               th:text="${visit != null and visit.hasAnything()} ? '写真とメモを編集する' : '写真とメモを登録する'">写真とメモを登録する</a>
-        </div>
-    </section>
+    </div>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
