@@ -722,3 +722,48 @@ a.spot-card:focus-visible {
     margin: 0 auto;
     padding: 24px 32px 48px;
 }
+
+/* =========================================================
+   ここから：写真のアップロード（手順18で追加）
+   ========================================================= */
+/* 詳しいページの、わたしの写真（浮世絵と同じ大きさの枠に、はみ出さずに入れる） */
+.compare-photo {
+    background: #E9F2DF;
+}
+
+/* 登録画面の、今登録されている写真 */
+.current-photo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 4px;
+}
+
+.current-photo img {
+    width: 200px;
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+}
+
+/* チェックボックスと文字を横に並べる */
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 18px;
+    height: 18px;
+}
+
+/* ファイルを選ぶ欄 */
+.form-field input[type="file"] {
+    padding: 8px;
+    font-size: 15px;
+}

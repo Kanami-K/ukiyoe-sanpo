@@ -18,17 +18,42 @@
     </div>
 
     <!--/*
+        写真を送るときは、enctype="multipart/form-data" が必要（ないとファイルが届かない）。
         th:object で VisitForm を指定し、*{memo} のように中の項目を書く。
-        th:field を使うと、name・id・入力済みの値が自動で入る。
     */-->
-    <form class="form-card" method="post"
+    <form class="form-card" method="post" enctype="multipart/form-data"
           th:action="@{/ukiyoe/{id}/edit(id=${spot.id})}" th:object="${visitForm}">
+
+        <!--/* 写真が大きすぎて戻ってきたときのお知らせ */-->
+        <p class="form-alert" th:if="${errorMessage != null}" th:text="${errorMessage}">写真のサイズが大きすぎます。</p>
 
         <!--/* 入力にまちがいがあるときだけ、上にお知らせを出す */-->
         <p class="form-alert" th:if="${#fields.hasAnyErrors()}">
-            入力内容を確認してください。ほかの入力内容は保持されています。
+            入力内容を確認してください。ほかの入力内容は保持されています。写真は、もう一度選択してください。
         </p>
 
+        <!--/* ===== 写真 ===== */-->
+        <div class="form-field">
+            <label for="photo">現地で撮った写真</label>
+
+            <!--/* 今登録されている写真（あるときだけ） */-->
+            <div class="current-photo" th:if="${visit != null and visit.photoFile != null}">
+                <img th:src="@{/photos/{f}(f=${visit.photoFile})}" alt="今登録されている写真">
+                <label class="checkbox-label">
+                    <input type="checkbox" th:field="*{deletePhoto}">
+                    この写真を削除する
+                </label>
+            </div>
+
+            <!--/* ファイルの入力欄は th:field を使わない（ブラウザのしくみで、値を入れておけないため） */-->
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png"
+                   th:classappend="${#fields.hasErrors('photo')} ? 'is-error'">
+            <p class="hint">JPEGまたはPNG、10MBまで。新しい写真を選ぶと、今の写真と入れかわります。</p>
+            <p class="hint">保存するときに、撮影した場所の情報（位置情報）は取りのぞかれます。人が写っている写真は避けてください。</p>
+            <p class="field-error" th:if="${#fields.hasErrors('photo')}" th:errors="*{photo}">エラー</p>
+        </div>
+
+        <!--/* ===== 訪問日 ===== */-->
         <div class="form-field">
             <label for="visitedOn">訪問日</label>
             <input type="date" th:field="*{visitedOn}" th:max="${today}"
@@ -37,6 +62,7 @@
             <p class="field-error" th:if="${#fields.hasErrors('visitedOn')}" th:errors="*{visitedOn}">エラー</p>
         </div>
 
+        <!--/* ===== メモ ===== */-->
         <div class="form-field">
             <label for="memo">わたしのメモ</label>
             <textarea th:field="*{memo}" rows="8" maxlength="1000"
@@ -44,8 +70,6 @@
             <p class="hint">浮世絵と比べて気づいたことや、今の様子などを自由にお書きください（1000文字まで）。</p>
             <p class="field-error" th:if="${#fields.hasErrors('memo')}" th:errors="*{memo}">エラー</p>
         </div>
-
-        <p class="hint">写真の登録は、このあと追加する予定です。</p>
 
         <div class="form-actions">
             <button type="submit" class="button">保存する</button>

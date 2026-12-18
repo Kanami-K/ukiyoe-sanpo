@@ -3,6 +3,7 @@ package com.example.ukiyoesanpo.form;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
@@ -12,6 +13,7 @@ import java.time.LocalDate;
  *
  * ・@Size や @PastOrPresent が入力チェックのルール。
  * ・コントローラーで @Valid を付けると、保存する前にチェックされる。
+ * ・写真が JPEG・PNG かどうかは、保存するとき（PhotoStorage）にチェックする。
  */
 public class VisitForm {
 
@@ -27,6 +29,12 @@ public class VisitForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate visitedOn;
 
+    /** 新しく選んだ写真（選ばなかったときは、中身が空） */
+    private MultipartFile photo;
+
+    /** 「この写真を削除する」にチェックを入れたか */
+    private boolean deletePhoto;
+
     // ===== 画面とのやり取りに使う getter と setter =====
 
     public String getMemo() { return memo; }
@@ -34,4 +42,10 @@ public class VisitForm {
 
     public LocalDate getVisitedOn() { return visitedOn; }
     public void setVisitedOn(LocalDate visitedOn) { this.visitedOn = visitedOn; }
+
+    public MultipartFile getPhoto() { return photo; }
+    public void setPhoto(MultipartFile photo) { this.photo = photo; }
+
+    public boolean isDeletePhoto() { return deletePhoto; }
+    public void setDeletePhoto(boolean deletePhoto) { this.deletePhoto = deletePhoto; }
 }

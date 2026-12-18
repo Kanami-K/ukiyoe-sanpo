@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
  *
  * ・1つの名所に1件だけ。
  * ・どの名所のものかは、ukiyoeSpotId（名所の番号）で覚えておく。
+ * ・写真はファイル名だけを覚える（写真のファイルそのものは uploads フォルダにある）。
  */
 @Entity
 @Table(name = "ukiyoe_visit")
@@ -27,7 +28,7 @@ public class UkiyoeVisit {
     /** どの名所か（ukiyoe_spot の id） */
     private Long ukiyoeSpotId;
 
-    /** 保存した写真のファイル名（次の手順で使う。無いときは null） */
+    /** 保存した写真のファイル名（無いときは null） */
     private String photoFile;
 
     /** わたしのメモ（無いときは null） */
@@ -62,9 +63,22 @@ public class UkiyoeVisit {
         this.updatedAt = LocalDateTime.now();
     }
 
-    /** メモか訪問日のどちらかが入っているか（画面で表示を切りかえるのに使う） */
+    /**
+     * 写真のファイル名を書きかえる（null を渡すと「写真なし」になる）。
+     */
+    public void updatePhoto(String photoFile) {
+        this.photoFile = photoFile;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /** メモか訪問日のどちらかが入っているか（「わたしのメモ」の表示に使う） */
     public boolean hasMemoOrDate() {
         return memo != null || visitedOn != null;
+    }
+
+    /** 写真・メモ・訪問日のどれか1つでも入っているか（ボタンの文を切りかえるのに使う） */
+    public boolean hasAnything() {
+        return photoFile != null || hasMemoOrDate();
     }
 
     // ===== getter =====

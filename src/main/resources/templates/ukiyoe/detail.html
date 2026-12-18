@@ -47,7 +47,13 @@
 
         <figure class="compare-card compare-now">
             <figcaption>現在（わたしが撮った写真）</figcaption>
-            <div class="compare-empty compare-empty-now">写真はまだ登録されていません。</div>
+            <!--/* 写真があるときは写真を、ないときは「まだ登録されていません」を出す */-->
+            <img class="compare-image compare-photo"
+                 th:if="${visit != null and visit.photoFile != null}"
+                 th:src="@{/photos/{f}(f=${visit.photoFile})}"
+                 th:alt="|${spot.name}の現在の様子（わたしが撮った写真）|">
+            <div class="compare-empty compare-empty-now"
+                 th:unless="${visit != null and visit.photoFile != null}">写真はまだ登録されていません。</div>
             <p class="hint">浮世絵と同じ向きから撮影すると、比べやすくなります。</p>
         </figure>
     </section>
@@ -89,7 +95,7 @@
                 メモはまだ登録されていません。
             </p>
             <a class="button button-small" th:href="@{/ukiyoe/{id}/edit(id=${spot.id})}"
-               th:text="${visit != null and visit.hasMemoOrDate()} ? 'メモを編集する' : 'メモを登録する'">メモを登録する</a>
+               th:text="${visit != null and visit.hasAnything()} ? '写真とメモを編集する' : '写真とメモを登録する'">写真とメモを登録する</a>
         </div>
     </section>
 </main>
