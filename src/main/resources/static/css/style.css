@@ -769,8 +769,10 @@ a.spot-card:focus-visible {
 }
 /* =========================================================
    ここから：詳しいページの並べ方（手順19で追加）
+   ・せまい画面では縦に並べる
+   ・PCの広い画面では、浮世絵と写真を大きく見せる（ページはスクロールしてよい）
    ========================================================= */
-/* ----- せまい画面（ふつう）：今までどおり縦に並べる ----- */
+/* ----- 共通の並べ方 ----- */
 .detail-top {
     display: flex;
     flex-direction: column;
@@ -795,106 +797,50 @@ a.spot-card:focus-visible {
     gap: 24px;
 }
 
-/* ----- PCの広い画面：3列にして、1画面に収める ----- */
-/* 幅1100px以上、高さ600px以上のときだけ */
-@media (min-width: 1100px) and (min-height: 600px) {
-    /* ページ全体を画面の高さにして、上の帯の下を残りの高さで使う */
-    body.page-detail {
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
-
-    body.page-detail .site-header {
-        flex-shrink: 0;
-    }
-
+/* ----- PCの広い画面（幅1100px以上） ----- */
+@media (min-width: 1100px) {
+    /* ページの横幅の上限を広げて、浮世絵と写真を大きくする */
     body.page-detail .detail-main {
-        flex: 1;
-        min-height: 0;          /* 中身が多くても、画面の高さを超えて伸びないようにする */
-        width: 100%;
-        max-width: 1600px;
-        padding: 12px 32px 20px;
-        gap: 12px;
+        max-width: 1280px;
     }
 
-    /* 題名のまわりを詰める */
-    body.page-detail .detail-top {
-        gap: 6px;
-    }
-
+    /*
+       題名のまわりを2段にまとめる（2行×2列のマスに部品を置く）
+         1行目：[読み仮名] [札]
+         2行目：[題名]     [作者・制作年]
+       grid-template-areas に書いた名前と、下の grid-area の名前が対応している
+    */
     body.page-detail .detail-head {
-        gap: 4px;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "kana  badges"
+            "title subs";
+        align-items: baseline;
+        column-gap: 16px;
+        row-gap: 2px;
+    }
+
+    body.page-detail .detail-kana {
+        grid-area: kana;
+        margin: 0;
+    }
+
+    body.page-detail .detail-badges {
+        grid-area: badges;
+        align-self: center;
     }
 
     body.page-detail .detail-head h1 {
-        font-size: 28px;
+        grid-area: title;
         margin: 0;
+    }
+
+    body.page-detail .detail-subs {
+        grid-area: subs;
     }
 
     body.page-detail .detail-sub {
         margin: 0;
-    }
-
-    /* 下のかたまりを3列にする（浮世絵・写真・右の列） */
-    body.page-detail .detail-body {
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1fr 1fr minmax(320px, 0.9fr);
-        gap: 20px;
-    }
-
-    /* 浮世絵と写真は、2列分を使って左右に並べる */
-    body.page-detail .compare {
-        grid-column: span 2;
-        min-height: 0;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-    }
-
-    body.page-detail .compare-card {
-        min-height: 0;
-        padding: 14px;
-        gap: 8px;
-    }
-
-    /* 絵と写真は、枠の残りの高さいっぱいに、はみ出さずに入れる */
-    body.page-detail .compare-image,
-    body.page-detail .compare-empty {
-        flex: 1 1 0;
-        min-height: 0;
-        width: 100%;
-        aspect-ratio: auto;
-    }
-
-    body.page-detail .compare-card .credit,
-    body.page-detail .compare-card .hint {
-        margin: 0;
-    }
-
-    /* 右の列：長いときは、この列の中だけスクロールする */
-    body.page-detail .detail-side {
-        min-height: 0;
-        overflow-y: auto;
-        gap: 16px;
-        padding-right: 4px;
-    }
-
-    /* 右の列の中では、カードを縦に1列で並べる */
-    body.page-detail .detail-side .detail-info {
-        flex-direction: column;
-        flex-wrap: nowrap;
-        gap: 16px;
-    }
-
-    body.page-detail .detail-side .info-card {
-        flex: none;
-        padding: 14px 18px;
-    }
-
-    body.page-detail .detail-map {
-        height: 200px;
     }
 }
